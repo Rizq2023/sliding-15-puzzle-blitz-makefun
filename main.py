@@ -62,9 +62,11 @@ TABLE_SIZE = 5765760  # P(16, 6): five tiles plus the blank
 
 
 def load_tables():
+    # table.txt is one long base64 line; strip any whitespace so the
+    # file also survives editors that re-wrap it.
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, "table.txt"), "rb") as fh:
-        packed = base64.b64decode(fh.read())
+        packed = base64.b64decode(b"".join(fh.read().split()))
     raw = zlib.decompress(packed)
     return [raw[i * TABLE_SIZE:(i + 1) * TABLE_SIZE] for i in range(3)]
 
